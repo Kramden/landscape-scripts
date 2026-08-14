@@ -10,10 +10,10 @@ if ! command -v upower &> /dev/null; then
     exit 1
 fi
 
-if ! UPOWER_LIST=$(upower -e 2>&1); then
+UPOWER_LIST=$(upower -e 2>/dev/null)
+if [ $? -ne 0 ]; then
     echo "RESULT: UNKNOWN - upower failed to respond."
     echo "Note: The upower/UPower service may be unavailable; this is not a hardware finding."
-    echo "Details: $UPOWER_LIST"
     exit 1
 fi
 
