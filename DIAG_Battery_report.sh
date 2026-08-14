@@ -3,8 +3,22 @@
 
 echo "=== BATTERY HEALTH REPORT ==="
 
+# Make sure upower itself is available and working before trusting an empty result
+if ! command -v upower &> /dev/null; then
+    echo "RESULT: UNKNOWN - upower is not installed on this machine."
+    echo "Note: Battery presence could not be determined; the diagnostic tool itself is missing."
+    exit 1
+fi
+
+UPOWER_LIST=$(upower -e 2>/dev/null)
+if [ $? -ne 0 ]; then
+    echo "RESULT: UNKNOWN - upower failed to respond."
+    echo "Note: The upower/UPower service may be unavailable; this is not a hardware finding."
+    exit 1
+fi
+
 # Locate all battery devices on the system
-BATTERIES=$(upower -e | grep -i 'battery')
+BATTERIES=$(echo "$UPOWER_LIST" | grep -i 'battery')
 
 # Check if any batteries were found
 if [ -z "$BATTERIES" ]; then
