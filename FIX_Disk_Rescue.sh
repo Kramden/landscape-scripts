@@ -15,10 +15,13 @@ apt-get autoremove -y
 echo "Vacuuming system logs..."
 journalctl --vacuum-time=7d
 
-# 4. Empty the root user's trash (if any)
-if [ -d "/root/.local/share/Trash" ]; then
-    rm -rf /root/.local/share/Trash/*
-fi
+# 4. Empty each user's GUI trash (if any)
+echo "Emptying user trash..."
+for TRASH_DIR in /root/.local/share/Trash /home/*/.local/share/Trash; do
+    if [ -d "$TRASH_DIR" ]; then
+        rm -rf "${TRASH_DIR:?}"/*
+    fi
+done
 
 echo "Disk Rescue Complete. Current Disk Space:"
 df -h /

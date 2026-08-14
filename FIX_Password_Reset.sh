@@ -14,8 +14,9 @@ if [ -n "$TARGET_USER" ]; then
         exit 1
     fi
 else
-    # No username supplied, auto-detect human user accounts (UID between 1000 and 60000).
-    CANDIDATES=$(awk -F: '$3 >= 1000 && $3 < 60000 {print $1}' /etc/passwd)
+    # No username supplied, auto-detect human user accounts (UID between 1000 and 60000
+    # with a real login shell, excluding service accounts that use nologin/false).
+    CANDIDATES=$(awk -F: '$3 >= 1000 && $3 < 60000 && $7 !~ /(nologin|false)$/ {print $1}' /etc/passwd)
     CANDIDATE_COUNT=$(echo "$CANDIDATES" | grep -c .)
 
     if [ "$CANDIDATE_COUNT" -eq 0 ]; then

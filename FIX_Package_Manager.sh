@@ -3,6 +3,9 @@
 
 echo "Attempting package manager repair..."
 
+# Avoid hanging on debconf prompts (e.g. modified conffiles) during unattended runs
+export DEBIAN_FRONTEND=noninteractive
+
 # 1. Configure any unpacked but unconfigured packages
 echo "Running dpkg --configure -a..."
 dpkg --configure -a
